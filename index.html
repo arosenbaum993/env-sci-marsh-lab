@@ -40,6 +40,85 @@ button,select,input,textarea{font:inherit;color:inherit}
 input[type=range]{width:100%;accent-color:var(--acc);min-height:44px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
+<style>
+
+:root { --chart-green:#277748; --chart-orange:#ad4e25; --chart-blue:#245fa2; --chart-muted:#685b4f; --chart-water:#08746f; }
+.scene { height:auto; aspect-ratio:1200/340; overflow:hidden; border-radius:18px 18px 0 0; }
+#zoom .fig, .fig:has(#sucScene) {
+  min-height:0; aspect-ratio:600/340; border:1px solid #abc8bd; border-radius:16px; overflow:hidden;
+  background:linear-gradient(#b4dcd8,#e2eee2 55%,#f6e7c7 78%,#cbb48a);
+}
+.fig:has(#sucScene) { aspect-ratio:2; }
+#zoomSvg text { paint-order:stroke; stroke:#203a38; stroke-width:3px; stroke-linejoin:round; }
+#webFig {
+  height:auto; min-height:0; overflow-x:auto; border:1px solid #c4d9d1; border-radius:16px;
+  background:repeating-linear-gradient(0deg,#eaf4ee 0 1px,transparent 1px 24px),#f8fbf7;
+}
+#webFig > svg { position:static; display:block; min-width:680px; height:auto; }
+#webSvg .node text { fill:#193a39; paint-order:stroke; stroke:#f8fbf7; stroke-width:4px; stroke-linejoin:round; }
+#webSvg .node:hover circle, #webSvg .node:focus-visible circle { stroke:#183a39; stroke-width:6; }
+#webSvg .web-icon { fill:none; stroke:white; stroke-width:2.7; stroke-linecap:round; stroke-linejoin:round; pointer-events:none; }
+#webSvg [data-n="sun"] .web-icon { stroke:#493500; }
+.web-scroll-note { display:none; }
+#pyr { display:grid; gap:8px; padding:12px; background:#edf5f0; border:1px solid #c4d9d1; border-radius:14px; }
+#pyr .pr { grid-template-columns:minmax(0,1fr) minmax(66px,24%); }
+#pyr .pb {
+  min-width:min(100%,7.5rem); padding:7px 4px; border-radius:7px; box-shadow:inset 0 -3px #102b3133;
+  text-align:center; line-height:1.2; font-variant-numeric:tabular-nums;
+}
+#pyr .heat { overflow-wrap:anywhere; }
+#stack { border:1px solid #49615a; height:38px; }
+#stack > span + span { border-left:2px solid #fff; }
+#stackLeg { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr)); gap:5px 12px; }
+.fig:has(#sucChart,#resChart) { border:1px solid #c4d9d1; border-radius:14px; background:#fcfdfb; }
+#sucChart text,#resChart text { fill:#415d56; font-variant-numeric:tabular-nums; }
+#succession .legend i,#biodiversity .legend i { width:23px; height:0; border-top:3px solid; border-radius:0; vertical-align:3px; }
+#succession .legend span:nth-child(1) i { border-color:var(--chart-green); }
+#succession .legend span:nth-child(2) i { border-color:var(--chart-orange); border-top-style:dashed; }
+#succession .legend span:nth-child(3) i { border-color:var(--chart-blue); border-top-style:dotted; }
+#biodiversity .legend span:nth-child(1) i { border-color:var(--chart-muted); border-top-style:dashed; }
+#biodiversity .legend span:nth-child(2) i { border-color:var(--chart-water); }
+.sp { border-left:4px solid #71988b; }
+@media(max-width:800px) {
+  .web-scroll-note { display:block; margin:.25rem 0 .5rem; font-size:.875rem; }
+}
+@media(max-width:600px) { .scene { aspect-ratio:2.35; } }
+</style>
+
+<style>
+/* Coastal field guide */
+:root { --paper:#f7f4e9; --marsh-ink:#153c39; --marsh-gold:#d6a651; }
+body { background:var(--paper); }
+.hero {
+  background:radial-gradient(ellipse at 84% 12%,#286760 0%,transparent 51%),#102f2d;
+  padding-bottom:clamp(18px,3vw,38px);
+}
+.hero .top { align-items:center; }
+.hero h1 { max-width:19ch; line-height:.99; text-wrap:balance; }
+.hero .score { border:1px solid #5a8e80; box-shadow:0 12px 38px #091d1c55; }
+.scene {
+  margin-top:clamp(22px,4vw,42px); border:1px solid #679687;
+  border-radius:22px; box-shadow:0 18px 45px #071e1b77;
+}
+.nav { border-bottom:2px solid var(--marsh-gold); }
+.band { background:#f7f4e9; border-bottom:1px solid #d5ded2; }
+.band.alt { background:#e9f1ea; }
+.band h2 { color:var(--marsh-ink); max-width:28ch; }
+.band .tag { border-radius:4px; border-left:3px solid var(--marsh-gold); }
+#zoom .fig:has(#zoomSvg),#succession .fig:has(#sucScene) {
+  min-height:0!important;
+  background:linear-gradient(180deg,#93c8c5,#d6ede0 48%,#f4ddae 74%,#ab8a62);
+}
+#webFig {
+  background-color:#eff6ec;
+  background-image:linear-gradient(#5b938413 1px,transparent 1px),linear-gradient(90deg,#5b938413 1px,transparent 1px);
+  background-size:28px 28px;
+}
+#webSvg .node circle { filter:drop-shadow(0 3px 2px #23463e45); }
+#pyr { background:linear-gradient(#f5faf4,#dcebe1); }
+#pyr .pb { height:auto; min-height:52px; border:1px solid #102b3140; }
+.fig:has(#sucChart,#resChart) { box-shadow:0 4px 16px #183b3212; }
+</style>
 </head>
 <body>
 
@@ -69,9 +148,9 @@ input[type=range]{width:100%;accent-color:var(--acc);min-height:44px}
     </div>
   </div>
   <div class="scene" aria-hidden="true">
-    <svg viewBox="0 0 1200 340" preserveAspectRatio="xMidYMid slice">
+    <svg viewBox="0 0 1200 340" preserveAspectRatio="xMidYMid slice" preserveAspectRatio="xMidYMid slice">
       <defs>
-        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e98d54"/><stop offset=".55" stop-color="#f6c98a"/><stop offset="1" stop-color="#f8e6bd"/></linearGradient>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#548d8d"/><stop offset=".55" stop-color="#afd0b3"/><stop offset="1" stop-color="#f8e0a8"/></linearGradient>
         <linearGradient id="wat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b9aa0"/><stop offset="1" stop-color="#2d6468"/></linearGradient>
         <pattern id="blades" width="12" height="36" patternUnits="userSpaceOnUse"><path d="M3 36Q5 18 4 2M9 36Q8 16 11 4" stroke="#6a7b26" stroke-width="1.6" fill="none"/></pattern>
         <g id="oak"><ellipse cx="0" cy="0" rx="70" ry="30" fill="#2f4a2c"/><ellipse cx="-40" cy="8" rx="40" ry="20" fill="#26402a"/><ellipse cx="45" cy="6" rx="44" ry="22" fill="#2a452b"/></g>
@@ -79,8 +158,8 @@ input[type=range]{width:100%;accent-color:var(--acc);min-height:44px}
       <rect width="1200" height="340" fill="url(#sky)"/>
       <circle cx="880" cy="150" r="58" fill="#fff0c4" opacity=".9"/>
       <g opacity=".85"><use href="#oak" x="120" y="168"/><use href="#oak" x="300" y="176"/><use href="#oak" x="1040" y="170"/><use href="#oak" x="1150" y="178"/><rect x="0" y="176" width="1200" height="14" fill="#2a452b"/></g>
-      <path d="M0 186H1200V340H0Z" fill="#b89a3c"/>
-      <path d="M0 200C200 190 400 214 600 204S1000 196 1200 206V340H0Z" fill="#9aa13f"/>
+      <path d="M0 186H1200V340H0Z" fill="#9e7a3f"/>
+      <path d="M0 200C200 190 400 214 600 204S1000 196 1200 206V340H0Z" fill="#657f40"/>
       <path d="M0 200C200 190 400 214 600 204S1000 196 1200 206V340H0Z" fill="url(#blades)" opacity=".55"/>
       <path d="M-20 340C120 300 260 286 420 280S690 262 760 236 900 214 1220 222V250C960 246 860 262 800 286S560 314 460 320 200 330 120 340Z" fill="url(#wat)"/>
       <path d="M430 300l80-6M700 262l60-12M880 236l90-4" stroke="#cfe6e2" stroke-width="2" opacity=".6"/>
@@ -88,7 +167,13 @@ input[type=range]{width:100%;accent-color:var(--acc);min-height:44px}
       <g transform="translate(330 268)"><path d="M0 0c-22-4-34-24-12-34 12-5 22 1 24 10 4-20 6-38 0-52-2-6 6-10 10-6l18 2-15 4c2 20 0 40-7 60-6 14-10 21-18 16z" fill="#fbfbf6" stroke="#8b9a95"/><path d="M0 2v28M9 0v30" stroke="#2b2b2b" stroke-width="2.4"/></g>
       <path d="M0 340V300l40 8 30-14 40 18 40-10 50 16 60-6 70 12 60 4H0" fill="#7c8a2e" opacity=".85"/>
       <path d="M0 340V300l40 8 30-14 40 18 40-10 50 16 60-6 70 12 60 4H0" fill="url(#blades)"/>
-    </svg>
+    
+  <g fill="none" stroke-linecap="round" aria-hidden="true">
+    <path d="M90 95h190m-120 14h260m595-32h150M550 72h100" stroke="#fff4d6" stroke-width="3" opacity=".36"/>
+    <path d="M46 324l69-8m101-10l87-10m131-8l91-5m167-17l40-10m196-21l135-4" stroke="#d9f1df" stroke-width="3" opacity=".48"/>
+    <path d="M540 113q8-8 17 0q8-8 17 0m27-15q6-6 13 0q7-6 14 0" stroke="#263d37" stroke-width="3" opacity=".8"/>
+  </g>
+</svg>
   </div>
 </header>
 <nav class="nav scroll" id="nav" aria-label="Stations">
@@ -153,7 +238,7 @@ input[type=range]{width:100%;accent-color:var(--acc);min-height:44px}
   <div class="grid2">
     <div>
       <div class="legend"><span><i style="background:#e7b416"></i>Energy source</span><span><i style="background:var(--prod)"></i>Producer</span><span><i style="background:var(--c1)"></i>Primary consumer</span><span><i style="background:var(--c2)"></i>Secondary consumer</span><span><i style="background:var(--c3)"></i>Tertiary consumer</span><span><i style="background:var(--dec)"></i>Decomposer</span></div>
-      <div class="fig" id="webFig"><svg id="webSvg" viewBox="0 70 1000 540" role="img" aria-label="Salt marsh food web builder"></svg></div>
+      <p class="web-scroll-note">Swipe or scroll to see the full food web.</p><div class="fig" id="webFig" tabindex="0" role="region" aria-label="Scrollable food web"><svg id="webSvg" viewBox="0 75 1000 555" role="group" aria-label="Salt marsh food web builder"></svg></div>
     </div>
     <div class="card">
       <div class="row" style="justify-content:space-between"><b>Links found</b><span id="linkCount" class="tag">0 / 19</span></div>
@@ -416,7 +501,16 @@ $('#linkTotal').textContent=L.length;
 function drawWeb(){const R=34;let s=`<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs><g style="color:var(--teal)">`;
  const line=(a,b,dash)=>{const A=N[a],B=N[b],dx=B[1]-A[1],dy=B[2]-A[2],d=Math.hypot(dx,dy),ux=dx/d,uy=dy/d;return`<line x1="${A[1]+ux*R}" y1="${A[2]+uy*R}" x2="${B[1]-ux*(R+4)}" y2="${B[2]-uy*(R+4)}" stroke="currentColor" stroke-width="3" ${dash?'stroke-dasharray="6 5" opacity=".7"':''} marker-end="url(#ah)"/>`};
  found.forEach(k=>{const l=L[+k];if(l)s+=line(l[0],l[1])});decF.forEach(a=>{if(N[a])s+=line(a,'dec',1)});s+='</g>';
- for(const k in N){const n=N[k],sel=pick===k;s+=`<g class="node" tabindex="0" role="button" aria-label="${n[0]}" data-n="${k}"><circle cx="${n[1]}" cy="${n[2]}" r="${R}" fill="${COL[n[3]]}" stroke="${sel?'var(--acc)':'var(--card)'}" stroke-width="${sel?6:3}"/><text x="${n[1]}" y="${n[2]+R+20}" text-anchor="middle" font-size="19" font-weight="700" fill="currentColor">${n[0]}</text></g>`}
+
+ const icon = {
+   s:'M0-15v-5m0 35v5m15-20h5m-35 0h-5M11-11l4-4m-26 4l-4-4m26 26l4 4m-26-4l-4 4M10 0a10 10 0 1 1-20 0a10 10 0 1 1 20 0',
+   p:'M-12 12Q-16-7 14-14Q17 12-12 12ZM-14 16L6-5',
+   1:'M-15 7q6-20 18-16Q13-7 14 7ZM-8 5l3-8m4 8l3-10m4 10l2-6',
+   2:'M-14 0Q-3-12 9 0Q-3 12-14 0ZM9 0l7-5v10Z',
+   3:'M-16 7q9-12 16-5q7-7 16 5M0 2v-9l7-3',
+   d:'M-14 2Q-12-14 0-14T14 2ZM-3 2v10h6V2m-16 12h26'
+ };
+ for(const k in N){const n=N[k],sel=pick===k;s+=`<g class="node" tabindex="0" role="button" aria-label="${n[0]}" data-n="${k}"><circle cx="${n[1]}" cy="${n[2]}" r="${R}" fill="${COL[n[3]]}" stroke="${sel?'var(--acc)':'var(--card)'}" stroke-width="${sel?6:3}"/><path class="web-icon" aria-hidden="true" transform="translate(${n[1]} ${n[2]})" d="${icon[n[3]]}"/><text x="${n[1]}" y="${n[2]+R+20}" text-anchor="middle" font-size="19" font-weight="700" fill="currentColor">${n[0]}</text></g>`}
  $('#webSvg').innerHTML=s;$('#linkCount').textContent=found.size+' / '+L.length;$('#linkBar').style.width=found.size/L.length*100+'%'}
 function tapNode(k){const fbx=$('#webFb');if(!pick){pick=k;fbx.className='fb';fbx.textContent=N[k][0]+' selected. Now tap who gets energy from it.';return drawWeb()}
  const a=pick,b=k;pick=null;if(a===b){fbx.textContent='Selection cleared.';return drawWeb()}
@@ -470,8 +564,11 @@ const lg=(t,m,k)=>100/(1+Math.exp(-k*(t-m)));
 function curves(t,p){const m=p?.55:.3;return{b:lg(t,m,9)*(p?1:.98)+(p?0:2),d:lg(t,m-.12,10)*(1-.14*Math.max(0,t-.72)/.28),c:lg(t,m+.05,8)}}
 $('#distBtns').innerHTML=Object.keys(DIST).map(k=>`<button class="btn${k===dk?' on':''}" data-d="${k}">${DIST[k].n}</button>`).join('');
 $('#distBtns').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;dk=b.dataset.d;if(!S.data.seen.includes(dk))S.data.seen.push(dk);if(S.data.seen.length>=4)award('dv',true);save();$$('#distBtns .btn').forEach(x=>x.classList.toggle('on',x===b));$('#tSlide').value=0;drawSuc()});
-function scene(t,p,si){const r=mul(11);let s='';const gy=230;
+function scene(t,p,si){const r=mul(11);const gy=230;
+ let s='<g fill="#fff9e7" opacity=".8"><path d="M55 74Q66 61 79 68Q97 46 117 66Q131 62 144 74Z"/><path d="M369 56Q385 39 404 50Q425 29 448 53L469 56Z"/></g>';
+ s+='<path d="M0 214Q60 166 112 186T239 175Q309 153 381 184T600 174V246H0Z" fill="#6f9e91" opacity=".35"/>';
  s+=p&&si<2?`<path d="M0 ${gy}L80 ${gy-20}L170 ${gy-6}L260 ${gy-26}L380 ${gy-8}L470 ${gy-22}L600 ${gy-4}V300H0Z" fill="#6f6f72"/>`:`<path d="M0 ${gy}Q300 ${gy-14} 600 ${gy}V300H0Z" fill="${p&&si<3?'#7b6f60':'#6b4f35'}"/>`;
+ s+='<path d="M0 263Q135 246 273 263T600 260M0 282Q175 265 340 285T600 276" fill="none" stroke="#e8d2af" stroke-width="2" opacity=".3"/>';
  if(!p&&si===0&&dk==='fire')for(let i=0;i<9;i++){const x=40+i*65;s+=`<path d="M${x} ${gy}v-${60+r()*40}" stroke="#2b2522" stroke-width="7"/>`}
  if(p&&si>=1){for(let i=0;i<40;i++)s+=`<circle cx="${r()*600}" cy="${gy-18+r()*40}" r="${3+r()*5}" fill="${r()>.5?'#b9c46a':'#d9b44a'}" opacity="${si>=4?.4:.9}"/>`}
  const g=p?2:1;if(si>=g){const n=si>=g+2?8:24;for(let i=0;i<n;i++)s+=`<path transform="translate(${10+r()*580} ${gy+4})" d="M0 0Q-3-18-8-30M0 0Q2-20 3-34M0 0Q5-16 10-26" stroke="#7b9a2e" stroke-width="2.4" fill="none"/>`}
@@ -484,15 +581,15 @@ function drawSuc(){const D=DIST[dk],p=D.p,t=+$('#tSlide').value/100,stg=ST[p?'p'
  $('#tYrs').textContent=Math.round(t*D.yrs);$('#sucType').textContent=D.ty;$('#sucStage').textContent=stg[si][1];$('#sucDesc').textContent=stg[si][2];$('#sucNote').textContent=D.note;
  const c=curves(t,p);$('#sucMeters').innerHTML=[['Biomass',c.b,'#3f8a3a'],['Biodiversity',c.d,'#d9692f'],['Complexity',c.c,'#2b6fa3']].map(m=>`<div><span>${m[0]}</span><span class="mbar"><i style="width:${m[1]}%;background:${m[2]}"></i></span><b>${Math.round(m[1])}</b></div>`).join('');
  $('#sucScene').innerHTML=scene(t,p,si);drawSucChart()}
-function lineChart(svg,o){const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const L0=W<520?30:42,R0=12,T=12,B=34,iw=W-L0-R0,ih=H-T-B,X=x=>L0+x/o.xmax*iw,Y=y=>T+ih-y/o.ymax*ih;
+function lineChart(svg,o){const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const L0=W<520?47:54,R0=19,T=18,B=47,iw=W-L0-R0,ih=H-T-B,X=x=>L0+x/o.xmax*iw,Y=y=>T+ih-y/o.ymax*ih;
  let s='';for(let g=0;g<=4;g++){const y=o.ymax*g/4;s+=`<line x1="${L0}" x2="${W-R0}" y1="${Y(y)}" y2="${Y(y)}" stroke="var(--line)"/><text x="${L0-6}" y="${Y(y)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${Math.round(y)}</text>`}
- const nt=W<520?3:5;for(let g=0;g<=nt;g++){const x=o.xmax*g/nt;s+=`<text x="${X(x)}" y="${H-14}" text-anchor="middle" font-size="12" fill="var(--mute)">${Math.round(x)}</text>`}
- s+=`<text x="${L0+iw/2}" y="${H-1}" text-anchor="middle" font-size="12" fill="var(--mute)">${o.xl}</text>`;
+ const nt=W<520?3:5;for(let g=0;g<=nt;g++){const x=o.xmax*g/nt;s+=`<text x="${X(x)}" y="${H-26}" text-anchor="middle" font-size="12" fill="var(--mute)">${Math.round(x)}</text>`}
+ s+=`<text x="${L0+iw/2}" y="${H-6}" text-anchor="middle" font-size="12" font-weight="700">${o.xl}</text><text transform="translate(13 ${T+ih/2}) rotate(-90)" text-anchor="middle" font-size="11" font-weight="700">${o.yl}</text>`;
  if(o.mark!=null)s+=`<line x1="${X(o.mark)}" x2="${X(o.mark)}" y1="${T}" y2="${T+ih}" stroke="var(--ink)" stroke-dasharray="4 4"/>`;
  if(o.band)s+=`<rect x="${X(o.band[0])}" y="${T}" width="${X(o.band[1])-X(o.band[0])}" height="${ih}" fill="var(--acc)" opacity=".08"/>`;
- o.series.forEach(se=>{s+=`<path d="${se.pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join('')}" fill="none" stroke="${se.c}" stroke-width="3" stroke-linejoin="round"/>`});svg.innerHTML=s}
+ o.series.forEach(se=>{s+=`<path d="${se.pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join('')}" fill="none" stroke="${se.c}" stroke-width="3.2" stroke-dasharray="${se.d || 'none'}" stroke-linecap="round" stroke-linejoin="round"/>`});svg.innerHTML=s}
 function drawSucChart(){const D=DIST[dk],p=D.p,pts={b:[],d:[],c:[]};for(let i=0;i<=60;i++){const t=i/60,c=curves(t,p);pts.b.push([t*D.yrs,c.b]);pts.d.push([t*D.yrs,c.d]);pts.c.push([t*D.yrs,c.c])}
- lineChart($('#sucChart'),{xmax:D.yrs,ymax:100,xl:'Years since disturbance',mark:+$('#tSlide').value/100*D.yrs,series:[{pts:pts.b,c:'#3f8a3a'},{pts:pts.d,c:'#d9692f'},{pts:pts.c,c:'#2b6fa3'}]})}
+ lineChart($('#sucChart'),{xmax:D.yrs,ymax:100,xl:'Years since disturbance',yl:'Model index (0–100)',mark:+$('#tSlide').value/100*D.yrs,series:[{pts:pts.b,c:'var(--chart-green)'},{pts:pts.d,c:'var(--chart-orange)',d:'8 5'},{pts:pts.c,c:'var(--chart-blue)',d:'2 5'}]})}
 $('#tSlide').oninput=drawSuc;const roS=new ResizeObserver(drawSucChart);roS.observe($('#sucChart'));drawSuc();
 const PS=[['A wildfire burns down a forest','Secondary'],['A glacier retreats to expose rock','Primary'],['A volcano erupts and creates an island','Primary'],['A hurricane causes a flood','Secondary'],['An earthquake causes a landslide','Secondary']];
 $('#psTable').innerHTML=PS.map((r,i)=>{reg('ps'+i,2,'s4');return`<tr><td>${esc(r[0])}</td><td><span class="row"><button class="chip" data-ps="${i}" data-v="Primary">Primary</button><button class="chip" data-ps="${i}" data-v="Secondary">Secondary</button></span></td><td class="small" id="psFb${i}"></td></tr>`}).join('');
@@ -519,7 +616,7 @@ function sim(n,dist,seed){const r=mul(seed),tol=Array.from({length:n},()=>r()),s
  let rec=null;for(let s=6;s<=40;s++)if(out[s][1]>=.9*base){rec=s-5;break}const low=Math.min(...out.slice(5).map(p=>p[1]));return{out,base,rec,low}}
 let lastRes=null;
 function runOne(seed){const n=+$('#nSp').value,d=$('#dist').value,A=sim(3,d,seed),B=sim(n,d,seed+999);lastRes={n,d,A,B};
- lineChart($('#resChart'),{xmax:40,ymax:100,xl:'Season',band:[5,6],series:[{pts:A.out,c:'#9a8c7a'},{pts:B.out,c:'var(--acc)'}]});
+ lineChart($('#resChart'),{xmax:40,ymax:100,xl:'Season',yl:'Ecosystem function',band:[5,6],series:[{pts:A.out,c:'var(--chart-muted)',d:'8 5'},{pts:B.out,c:'var(--chart-water)'}]});
  const rt=x=>x.rec===null?'not within 35':x.rec+' seasons';
  $('#resStats').innerHTML=`<div class="stat"><span class="small">Low point, 3 species</span><b>${Math.round(A.low)}</b></div><div class="stat"><span class="small">Low point, ${n} species</span><b>${Math.round(B.low)}</b></div><div class="stat"><span class="small">Recovery, 3 species</span><b>${rt(A)}</b></div><div class="stat"><span class="small">Recovery, ${n} species</span><b>${rt(B)}</b></div>`;
  S.data.res1={n,d,lowA:Math.round(A.low),lowB:Math.round(B.low),recA:rt(A),recB:rt(B)};save()}

@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marsh Lab: Energy, Change and Survival</title>
+<meta name="claude:search" content="An interactive environmental science lab for high school students set in a Georgia salt marsh. Students zoom through levels of biological organization, build a food web, model energy pyramids with the laws of thermodynamics, run an ecological succession time-lapse, sort species roles, test biodiversity and resilience in a simulator, and write a claim-evidence-reasoning argument. Field-station look with marsh illustrations, charts and instant feedback.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a field station handout: clear, hands-on, a little adventurous, never cute.
+   IDEA: a marine field station's station cards, each one a working instrument on the Georgia coast.
+   PICTURE: a layered McIntosh County salt marsh at evening; each station has its own live diagram.
+   COLOUR and TYPE: estuary teal dominant, spartina straw support, fiddler-crab orange accent; Barlow Condensed signage + Source Sans 3.
+   LAYOUT: full-width bands per station, instrument left or top, questions beside; stacks under 760px. */
+:root{color-scheme:light dark;--bg:light-dark(#f5f7f2,#0c1a1a);--band:light-dark(#e9eee4,#112524);--card:light-dark(#ffffff,#163130);--ink:light-dark(#12211f,#e7efe9);--mute:light-dark(#4d5f5b,#a9bdb7);--line:light-dark(#cfd9cf,#2a4644);--teal:light-dark(#0f4c4a,#7fd0c6);--deep:#0f3b3a;--straw:light-dark(#b8952c,#e0c060);--acc:light-dark(#c9471f,#ff8a5c);--ok:light-dark(#1f7a3d,#6fd28f);--bad:light-dark(#b3261e,#ff8f86);--prod:#5f8f2e;--c1:#c9a23a;--c2:#d9692f;--c3:#8a3a6b;--dec:#6b5a45}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;text-wrap:balance;margin:0 0 .4em}
+h2{font-size:clamp(32px,4.4vw,46px)}h3{font-size:24px;margin-top:1.1em}
+p{margin:.4em 0 .8em;max-width:70ch}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}.alt{background:var(--band)}
+.wrap{max-width:1240px;margin:0 auto}
+.fig{position:relative;min-height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:72px;scroll-behavior:smooth}
+button,select,input,textarea{font:inherit;color:inherit}
+.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:2px solid var(--teal);background:transparent;color:var(--teal);font-weight:700;cursor:pointer}
+.btn.on,.btn.pri{background:var(--teal);color:var(--bg)}.btn:focus-visible,.chip:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.chip{min-height:44px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
+.chip.sel{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}.chip.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}.chip.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--card))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.fb{min-height:1.5em;font-weight:600;margin:.5em 0}.fb.ok{color:var(--ok)}.fb.no{color:var(--bad)}
+.tag{display:inline-block;font-size:14px;font-weight:700;padding:2px 10px;border-radius:999px;background:color-mix(in srgb,var(--teal) 14%,transparent);color:var(--teal)}
+.q{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+.small{font-size:14px;color:var(--mute)}
+input[type=range]{width:100%;accent-color:var(--acc);min-height:44px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--deep);color:#f1f5ee;padding:clamp(24px,4vw,48px) max(5vw,16px) 0}
+.hero h1{font-size:clamp(38px,6vw,60px);color:#fff}.hero p{color:#cfe0da;font-size:18px}
+.hero .top{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:end;max-width:1240px;margin:0 auto}
+@media(max-width:760px){.hero .top{grid-template-columns:minmax(0,1fr)}}
+.score{background:#164e4b;border-radius:14px;padding:14px 18px}.score b{font:700 44px/1 "Barlow Condensed",sans-serif;color:#ffd36b}
+.meter{height:10px;border-radius:6px;background:#0b2d2c;overflow:hidden;margin-top:8px}.meter i{display:block;height:100%;background:#ff8a5c;width:0;transition:width .5s}
+.scene{max-width:1240px;margin:20px auto 0;height:clamp(200px,30vw,340px);position:relative}.scene svg{position:absolute;inset:0;width:100%;height:100%;border-radius:16px 16px 0 0}
+.nav{display:flex;gap:8px;padding:14px max(5vw,16px);background:#0a2c2b;position:sticky;top:0;z-index:5}
+.nav a{color:#e8f1ec;text-decoration:none;font-weight:600;padding:8px 14px;border-radius:999px;border:1px solid #2f6360;white-space:nowrap;min-height:40px;display:flex;align-items:center}
+.nav a:hover,.nav a:focus-visible{background:#164e4b}.nav a .d{width:9px;height:9px;border-radius:50%;background:#2f6360;margin-right:8px}.nav a.done .d{background:#ffd36b}
+</style>
+<header class="hero">
+  <div class="top">
+    <div>
+      <h1>Marsh Lab: energy, change and survival on the Georgia coast</h1>
+      <p>Environmental Science Unit 1 field lab. Work through six stations set in the salt marshes, pine forests and barrier islands of McIntosh County. Every station has a model to run, data to read, and checks that tell you right away how you did.</p>
+    </div>
+    <div class="score" aria-live="polite">
+      <div class="row" style="justify-content:space-between"><span>Field points</span><span id="scoreTxt" class="small" style="color:#cfe0da">0 of 0</span></div>
+      <b id="scoreBig">0</b>
+      <div class="meter"><i id="scoreBar"></i></div>
+      <div class="small" style="color:#a9c4bc;margin-top:6px">Progress saves in this browser.</div>
+    </div>
+  </div>
+  <div class="scene" aria-hidden="true">
+    <svg viewBox="0 0 1200 340" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e98d54"/><stop offset=".55" stop-color="#f6c98a"/><stop offset="1" stop-color="#f8e6bd"/></linearGradient>
+        <linearGradient id="wat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b9aa0"/><stop offset="1" stop-color="#2d6468"/></linearGradient>
+        <pattern id="blades" width="12" height="36" patternUnits="userSpaceOnUse"><path d="M3 36Q5 18 4 2M9 36Q8 16 11 4" stroke="#6a7b26" stroke-width="1.6" fill="none"/></pattern>
+        <g id="oak"><ellipse cx="0" cy="0" rx="70" ry="30" fill="#2f4a2c"/><ellipse cx="-40" cy="8" rx="40" ry="20" fill="#26402a"/><ellipse cx="45" cy="6" rx="44" ry="22" fill="#2a452b"/></g>
+      </defs>
+      <rect width="1200" height="340" fill="url(#sky)"/>
+      <circle cx="880" cy="150" r="58" fill="#fff0c4" opacity=".9"/>
+      <g opacity=".85"><use href="#oak" x="120" y="168"/><use href="#oak" x="300" y="176"/><use href="#oak" x="1040" y="170"/><use href="#oak" x="1150" y="178"/><rect x="0" y="176" width="1200" height="14" fill="#2a452b"/></g>
+      <path d="M0 186H1200V340H0Z" fill="#b89a3c"/>
+      <path d="M0 200C200 190 400 214 600 204S1000 196 1200 206V340H0Z" fill="#9aa13f"/>
+      <path d="M0 200C200 190 400 214 600 204S1000 196 1200 206V340H0Z" fill="url(#blades)" opacity=".55"/>
+      <path d="M-20 340C120 300 260 286 420 280S690 262 760 236 900 214 1220 222V250C960 246 860 262 800 286S560 314 460 320 200 330 120 340Z" fill="url(#wat)"/>
+      <path d="M430 300l80-6M700 262l60-12M880 236l90-4" stroke="#cfe6e2" stroke-width="2" opacity=".6"/>
+      <g fill="#8d8a80" stroke="#5f5c55"><ellipse cx="610" cy="292" rx="16" ry="6"/><ellipse cx="630" cy="288" rx="12" ry="5"/><ellipse cx="596" cy="286" rx="10" ry="4"/><ellipse cx="648" cy="294" rx="9" ry="4"/></g>
+      <g transform="translate(330 268)"><path d="M0 0c-22-4-34-24-12-34 12-5 22 1 24 10 4-20 6-38 0-52-2-6 6-10 10-6l18 2-15 4c2 20 0 40-7 60-6 14-10 21-18 16z" fill="#fbfbf6" stroke="#8b9a95"/><path d="M0 2v28M9 0v30" stroke="#2b2b2b" stroke-width="2.4"/></g>
+      <path d="M0 340V300l40 8 30-14 40 18 40-10 50 16 60-6 70 12 60 4H0" fill="#7c8a2e" opacity=".85"/>
+      <path d="M0 340V300l40 8 30-14 40 18 40-10 50 16 60-6 70 12 60 4H0" fill="url(#blades)"/>
+    </svg>
+  </div>
+</header>
+<nav class="nav scroll" id="nav" aria-label="Stations">
+  <a href="#zoom" data-s="s1"><span class="d"></span>1 Zoom lens</a>
+  <a href="#web" data-s="s2"><span class="d"></span>2 Food web</a>
+  <a href="#energy" data-s="s3"><span class="d"></span>3 Energy pyramid</a>
+  <a href="#succession" data-s="s4"><span class="d"></span>4 Succession</a>
+  <a href="#biodiversity" data-s="s5"><span class="d"></span>5 Biodiversity</a>
+  <a href="#claim" data-s="s6"><span class="d"></span>6 Claim lab</a>
+  <a href="#check" data-s="s7"><span class="d"></span>Final check</a>
+</nav>
+
+<!-- STATION 1 -->
+<style>
+.lv{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+#zoomSvg{background:light-dark(#eaf2f0,#0f2625);border-radius:14px}
+.order{display:flex;gap:8px;flex-wrap:wrap;min-height:52px;padding:8px;border:2px dashed var(--line);border-radius:12px;margin:8px 0}
+.ids{display:grid;gap:10px}
+</style>
+<section class="band" id="zoom"><div class="wrap">
+  <span class="tag">SEV1.a · Levels of biological organization</span>
+  <h2>Station 1: Zoom lens on the Darien marsh</h2>
+  <p>Ecologists study life at different sizes. Tap each level to zoom out from one fiddler crab to the whole planet. Watch what gets added each time.</p>
+  <div class="grid2">
+    <div>
+      <div class="lv" id="lvBtns"></div>
+      <div class="fig" style="min-height:340px"><svg id="zoomSvg" viewBox="0 0 600 340" role="img" aria-label="Zoom model of levels of organization"></svg></div>
+    </div>
+    <div class="card">
+      <h3 id="lvName" style="margin-top:0">Organism</h3>
+      <p id="lvText"></p>
+      <p class="small" id="lvAdd"></p>
+      <div class="q">
+        <b>Put the levels in order, smallest to largest.</b> Tap them in order.
+        <div class="row" id="ordPool"></div>
+        <div class="order" id="ordAns" aria-live="polite"></div>
+        <div class="row"><button class="btn" id="ordReset">Reset</button><button class="btn pri" id="ordCheck">Check order</button></div>
+        <div class="fb" id="ordFb"></div>
+      </div>
+    </div>
+  </div>
+  <h3>Name that level</h3>
+  <div class="ids" id="idList"></div>
+  <div class="card" style="margin-top:16px">
+    <b>Ripple effect.</b> A disease wipes out the periwinkle snail population in a Sapelo Island marsh. Which levels of organization feel the change?
+    <div class="row" style="margin-top:8px" id="ripple"></div>
+    <div class="fb" id="rippleFb"></div>
+  </div>
+</div></section>
+
+<!-- STATION 2 -->
+<style>
+#webFig{min-height:460px;background:light-dark(#f1f5ec,#0f2625);border-radius:14px;border:1px solid var(--line)}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:14px;margin:8px 0}.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.node{cursor:pointer}.node:focus{outline:none}.node:focus-visible circle{stroke:var(--acc);stroke-width:4}
+.ko{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+</style>
+<section class="band alt" id="web"><div class="wrap">
+  <span class="tag">SEV1.b · Food chains, food webs, trophic levels</span>
+  <h2>Station 2: Build the salt marsh food web</h2>
+  <p>Arrows in a food web show the direction energy moves: from the thing eaten <b>to</b> the eater. Tap the food source first, then tap who eats it. Find all <span id="linkTotal">19</span> energy links.</p>
+  <div class="grid2">
+    <div>
+      <div class="legend"><span><i style="background:#e7b416"></i>Energy source</span><span><i style="background:var(--prod)"></i>Producer</span><span><i style="background:var(--c1)"></i>Primary consumer</span><span><i style="background:var(--c2)"></i>Secondary consumer</span><span><i style="background:var(--c3)"></i>Tertiary consumer</span><span><i style="background:var(--dec)"></i>Decomposer</span></div>
+      <div class="fig" id="webFig"><svg id="webSvg" viewBox="0 70 1000 540" role="img" aria-label="Salt marsh food web builder"></svg></div>
+    </div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between"><b>Links found</b><span id="linkCount" class="tag">0 / 19</span></div>
+      <div class="meter" style="background:var(--line)"><i id="linkBar"></i></div>
+      <div class="fb" id="webFb" aria-live="polite">Tap a food source to start.</div>
+      <div class="row"><button class="btn" id="webHint">Hint</button><button class="btn" id="webClear">Start over</button></div>
+      <p class="small">Decomposers count too: link any dead organism to the decomposers (bacteria and fungi) for bonus points. They return nutrients to the mud.</p>
+      <h3>Knockout test</h3>
+      <p>Remove one species and predict the ripple. Then reveal what the model shows.</p>
+      <div class="ko" id="koBtns"></div>
+      <div id="koOut" class="q" aria-live="polite"><span class="small">Pick a species to remove.</span></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- STATION 3 -->
+<style>
+.pyr{display:grid;gap:6px;margin:10px 0}
+.pr{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:10px;align-items:center}
+.pb{margin:0 auto;height:52px;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:15px;text-align:center;line-height:1.1;padding:0 6px;transition:width .4s;min-width:120px}
+.heat{font-size:14px;color:var(--acc);font-weight:700;text-align:right;white-space:nowrap}
+.stackbar{display:flex;height:44px;border-radius:8px;overflow:hidden;margin:8px 0}.stackbar span{display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden}
+.law{display:grid;gap:8px}.law .it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.num{width:140px;min-height:44px;padding:6px 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--card);font-size:16px}
+</style>
+<section class="band" id="energy"><div class="wrap">
+  <span class="tag">SEV1.b · Laws of thermodynamics</span>
+  <h2>Station 3: Where does the energy go?</h2>
+  <p>Sunlight is captured by smooth cordgrass. Then the energy moves up the chain: fiddler crab, blue crab, red drum. Change the sliders and watch how much is left at the top.</p>
+  <div class="grid2">
+    <div class="card">
+      <label for="e0"><b>Energy in producers: <span id="e0v"></span> J</b></label>
+      <input type="range" id="e0" min="1000" max="100000" step="1000" value="10000">
+      <label for="eff"><b>Transfer efficiency: <span id="effv"></span>%</b></label>
+      <input type="range" id="eff" min="5" max="20" step="1" value="10">
+      <div class="pyr" id="pyr"></div>
+      <p class="small">Bar widths are drawn on a compressed scale so the top level stays visible. The numbers are exact.</p>
+    </div>
+    <div>
+      <div class="card">
+        <h3 style="margin-top:0">The missing energy, one step</h3>
+        <p>Of all the energy in the fiddler crab population, only <b id="passPct">10%</b> ends up in blue crabs. The rest:</p>
+        <div class="stackbar" id="stack"></div>
+        <div class="legend" id="stackLeg"></div>
+        <p class="small">Model values for teaching; real percentages vary by species. Every path still ends as heat, which is why energy flows <b>through</b> an ecosystem and does not cycle.</p>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <b>Run the numbers</b>
+        <div class="q" style="border:0;margin:0">1. Producers in a grass field hold 10,000 J. At 10% efficiency, how many joules reach the <b>secondary</b> consumers?
+          <div class="row"><input class="num" id="calc1" inputmode="numeric" aria-label="Joules reaching secondary consumers"><button class="btn" data-calc="1">Check</button></div><div class="fb" id="calc1Fb"></div></div>
+        <div class="q">2. Red drum (tertiary consumers) receive 50 J. At 10% efficiency, how many joules did the cordgrass start with?
+          <div class="row"><input class="num" id="calc2" inputmode="numeric" aria-label="Joules in producers"><button class="btn" data-calc="2">Check</button></div><div class="fb" id="calc2Fb"></div></div>
+      </div>
+    </div>
+  </div>
+  <h3>Which law explains it?</h3>
+  <p><b>First Law:</b> energy is not created or destroyed, only transferred or changed in form. <b>Second Law:</b> every transfer loses some usable energy as heat, so no transfer is 100% efficient.</p>
+  <div class="law" id="laws"></div>
+</div></section>
+
+<!-- STATION 4 -->
+<style>
+#sucScene{background:linear-gradient(#cfe6ef,#f1f3e6);border-radius:14px}
+.meters{display:grid;gap:8px;margin:10px 0}.meters div{display:grid;grid-template-columns:110px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:15px}
+.mbar{height:14px;background:var(--line);border-radius:7px;overflow:hidden}.mbar i{display:block;height:100%;border-radius:7px;transition:width .3s}
+.stage{font:700 26px/1.1 "Barlow Condensed",sans-serif;color:var(--teal)}
+table{border-collapse:collapse;width:100%}td,th{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+</style>
+<section class="band alt" id="succession"><div class="wrap">
+  <span class="tag">SEV2.c · Ecological succession</span>
+  <h2>Station 4: Succession time-lapse</h2>
+  <p>Pick a disturbance, then drag the time slider. Track how <b>biomass</b> (total mass of living things), <b>biodiversity</b> (variety of species) and <b>complexity</b> (layers, niches and food web connections) change.</p>
+  <div class="row" id="distBtns" style="margin-bottom:12px"></div>
+  <div class="grid2">
+    <div>
+      <div class="fig" style="min-height:300px"><svg id="sucScene" viewBox="0 0 600 300" role="img" aria-label="Succession scene"></svg></div>
+      <label for="tSlide" style="display:block;margin-top:10px"><b>Time since disturbance: <span id="tYrs">0</span> years</b></label>
+      <input type="range" id="tSlide" min="0" max="100" value="0">
+    </div>
+    <div class="card">
+      <div class="small" id="sucType"></div>
+      <div class="stage" id="sucStage"></div>
+      <p id="sucDesc"></p>
+      <div class="meters" id="sucMeters"></div>
+      <p class="small" id="sucNote"></p>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <b>Biomass, biodiversity and complexity over time</b>
+    <div class="legend"><span><i style="background:#3f8a3a"></i>Biomass</span><span><i style="background:#d9692f"></i>Biodiversity</span><span><i style="background:#2b6fa3"></i>Complexity</span></div>
+    <div class="fig" style="min-height:240px"><svg id="sucChart" role="img" aria-label="Line chart of succession variables"></svg></div>
+  </div>
+  <h3>Primary or secondary?</h3>
+  <p>Primary succession starts on bare rock with no soil. Secondary succession starts where soil is still there after a disturbance.</p>
+  <div class="card"><table><tbody id="psTable"></tbody></table></div>
+  <div class="card" style="margin-top:14px" id="sucQs"></div>
+</div></section>
+
+<!-- STATION 5 -->
+<style>
+.bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.bin{border:2px dashed var(--line);border-radius:12px;padding:10px;min-height:96px;background:var(--card);cursor:pointer;text-align:left}
+.bin h4{margin:0 0 4px;font:700 20px/1 "Barlow Condensed",sans-serif}.bin .def{font-size:13px;color:var(--mute)}
+.bin .got{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.bin .got span{font-size:12px;background:color-mix(in srgb,var(--ok) 18%,transparent);padding:2px 8px;border-radius:999px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-top:12px}
+.sp{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;text-align:left;min-height:44px}
+.sp b{display:block;font-size:17px}.sp span{font-size:14px;color:var(--mute)}.sp.sel{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}.sp.gone{display:none}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}.shake{animation:shake .25s 2}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}.stat{background:var(--band);border-radius:10px;padding:10px}.stat b{font:700 30px/1 "Barlow Condensed",sans-serif;display:block}
+</style>
+<section class="band" id="biodiversity"><div class="wrap">
+  <span class="tag">SEV2.d · Biodiversity and resilience</span>
+  <h2>Station 5: Who keeps the coast standing?</h2>
+  <p>Every species on the Georgia coast plays a role. Tap a species card, then tap the category it fits best.</p>
+  <div class="bins" id="bins"></div>
+  <div class="fb" id="spFb" aria-live="polite"></div>
+  <div class="cards" id="spCards"></div>
+
+  <h3>Resilience simulator</h3>
+  <p>Resilience is how well an ecosystem bounces back after a disturbance. Compare a low-diversity marsh with 3 plant and animal species to a marsh you design. Each species tolerates stress differently.</p>
+  <div class="grid2">
+    <div class="card">
+      <div class="legend"><span><i style="background:#9a8c7a"></i>Low-diversity marsh (3 species)</span><span><i style="background:var(--acc)"></i>Your marsh (<span id="nLbl">12</span> species)</span></div>
+      <div class="fig" style="min-height:260px"><svg id="resChart" role="img" aria-label="Ecosystem function over seasons"></svg></div>
+      <p class="small">Simplified model. Each species gets a random stress tolerance. Disturbance hits in season 5.</p>
+    </div>
+    <div class="card">
+      <label for="nSp"><b>Species in your marsh: <span id="nVal">12</span></b></label>
+      <input type="range" id="nSp" min="3" max="16" value="12">
+      <label for="dist"><b>Disturbance</b></label>
+      <select id="dist" class="num" style="width:100%"><option value="drought">Drought and marsh dieback (like Georgia's 2002 brown marsh)</option><option value="disease">Disease outbreak</option><option value="invasive">Invasive species arrives</option></select>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="runOne">Run one season set</button><button class="btn" id="runMany">Run 30 trials</button></div>
+      <div class="stats" id="resStats"></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- STATION 6 -->
+<style>
+.frame{display:grid;gap:12px}.frame label b{display:block;margin-bottom:4px}
+textarea{width:100%;min-height:90px;padding:10px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font-size:16px;line-height:1.5}
+.ev{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.ev button{font-size:14px;min-height:40px}
+.chk label{display:flex;gap:8px;align-items:flex-start;margin:6px 0}.chk input{width:22px;height:22px;flex:none;margin-top:2px}
+</style>
+<section class="band alt" id="claim"><div class="wrap">
+  <span class="tag">SEV2.c / SEV2.d · Argue from evidence</span>
+  <h2>Station 6: Claim lab</h2>
+  <p>Scientists argue with data. Pick a scenario, then build a claim, evidence and reasoning argument. Use the evidence buttons to pull in data you collected at the other stations.</p>
+  <div class="row" id="cerPick"></div>
+  <div class="grid2" style="margin-top:12px">
+    <div class="card frame">
+      <p id="cerPrompt" style="font-weight:600"></p>
+      <label><b>Claim</b><textarea id="cC" placeholder="I predict that..."></textarea></label>
+      <label><b>Evidence</b><textarea id="cE" placeholder="The data from my model shows..."></textarea></label>
+      <div><span class="small">Add evidence from your lab:</span><div class="ev" id="evBtns"></div></div>
+      <label><b>Reasoning</b><textarea id="cR" placeholder="This evidence supports my claim because..."></textarea></label>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">Sentence frames</h3>
+      <ul id="frames" class="small" style="padding-left:18px"></ul>
+      <h3>Self-check</h3>
+      <div class="chk" id="cerChk"></div>
+      <div class="fb" id="cerFb"></div>
+      <button class="btn pri" id="cerDone">Submit my argument</button>
+    </div>
+  </div>
+</div></section>
+
+<!-- FINAL -->
+<style>
+.mc{display:grid;gap:6px;margin-top:6px}.mc button{text-align:left;border-radius:10px;padding:8px 14px}
+#report{white-space:pre-wrap;font-size:15px;background:var(--band);border-radius:10px;padding:14px;max-height:340px;overflow:auto}
+</style>
+<section class="band" id="check"><div class="wrap">
+  <span class="tag">All Unit 1 standards</span>
+  <h2>Final check: Milestones-style practice</h2>
+  <p>Six questions in the same style as the unit test. One try each.</p>
+  <div id="mcList" class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))"></div>
+  <div class="card" style="margin-top:20px">
+    <h3 style="margin-top:0">My lab report</h3>
+    <p>Copy this and paste it into Google Classroom or your notebook.</p>
+    <div id="report"></div>
+    <div class="row" style="margin-top:10px"><button class="btn pri" id="copyRep">Copy report</button><button class="btn" id="resetAll">Clear my progress</button><span class="fb" id="copyFb" style="margin:0"></span></div>
+  </div>
+  <details class="card" style="margin-top:20px">
+    <summary><b>Teacher notes: standards, pacing and test alignment</b></summary>
+    <div class="scroll"><table style="margin-top:10px;min-width:640px"><thead><tr><th>Station</th><th>Standard</th><th>DOK</th><th>Fits the unit plan on</th><th>Unit test items practiced</th></tr></thead><tbody>
+      <tr><td>1 Zoom lens</td><td>SEV1.a</td><td>1 to 2, ripple item 3</td><td>Aug 4 to 7 (Evaluate block)</td><td>14, 17, 22, 30</td></tr>
+      <tr><td>2 Food web</td><td>SEV1.b</td><td>2, knockout 3</td><td>Aug 10 to 11; replaces the textbook p.146 web analysis</td><td>7, 18, 21</td></tr>
+      <tr><td>3 Energy pyramid</td><td>SEV1.b</td><td>2</td><td>Aug 10 to 11</td><td>7, 8, 13, 18, 23</td></tr>
+      <tr><td>4 Succession</td><td>SEV2.c</td><td>2, chart reading 3</td><td>Aug 12 to 14; quiz Aug 14</td><td>1 to 5, 9, 16, 24 to 27</td></tr>
+      <tr><td>5 Biodiversity</td><td>SEV2.d</td><td>2, simulator 3</td><td>Aug 18 onward</td><td>28, 29</td></tr>
+      <tr><td>6 Claim lab</td><td>SEV2.c, SEV2.d</td><td>3</td><td>Summarizer before the unit project</td><td>Written argument (no matching test item)</td></tr>
+    </tbody></table></div>
+    <p class="small">The Station 1 and 2 relevance hooks (Darien marshlands, energy loss question) and the Station 4 and 5 hooks (wildfire and fire ecology, Georgia keystone species, goldfish as invasives, indicator species) come straight from the Unit 1 plan. Items 6, 10, 11, 12 and 15 were not printable in the assessment export and are not mapped. Students can do stations in any order; the report at the bottom collects their scores and CER writing.</p>
+  </details>
+</div></section>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='mcaEnvLab1';
+let S={pts:{},cer:{},data:{}};
+try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);S={pts:o.pts||{},cer:o.cer||{},data:o.data||{}}}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const MAX={};const reg=(id,n,st)=>{MAX[id]={n,st}};
+function award(id,ok){if(!MAX[id])return;if(S.pts[id]===undefined){S.pts[id]=ok?MAX[id].n:0;save();score()}}
+function score(){let got=0,tot=0;const per={};for(const k in MAX){tot+=MAX[k].n;const st=MAX[k].st;per[st]=per[st]||{g:0,t:0,a:0,c:0};per[st].t+=MAX[k].n;per[st].c++;if(S.pts[k]!==undefined){got+=S.pts[k];per[st].g+=S.pts[k];per[st].a++}}
+ $('#scoreBig').textContent=got;$('#scoreTxt').textContent=got+' of '+tot;$('#scoreBar').style.width=(tot?got/tot*100:0)+'%';
+ $$('#nav a').forEach(a=>{const p=per[a.dataset.s];a.classList.toggle('done',!!p&&p.a===p.c)});report(per,got,tot)}
+function fb(el,ok,msg){el.className='fb '+(ok?'ok':'no');el.textContent=msg}
+function shuffle(a,seed){let r=mul(seed||Date.now());a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function mul(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+/* ---------- Station 1 ---------- */
+const DEFS=`<defs>
+<g id="crab"><path d="M-14 4l-10 9M-11 7l-8 11M-6 9l-4 11M12 6l9 9M8 9l5 10" stroke="#6b3b22" stroke-width="2.4" fill="none"/><ellipse rx="16" ry="10" fill="#c8643b"/><ellipse cx="20" cy="-6" rx="13" ry="6.5" fill="#f0dfb0" stroke="#a57d4a" transform="rotate(-25 20 -6)"/><path d="M-5-8v-6M5-8v-6" stroke="#6b3b22" stroke-width="2"/><circle cx="-5" cy="-14" r="2.6" fill="#1d1d1d"/><circle cx="5" cy="-14" r="2.6" fill="#1d1d1d"/></g>
+<g id="gr"><path d="M0 0Q-4-30-12-58M0 0Q2-36 4-66M0 0Q6-28 15-50M-3 0Q-12-20-22-34" stroke="#6f8a2c" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+<g id="sn"><path d="M-9 0h20" stroke="#6b5a45" stroke-width="3" stroke-linecap="round"/><circle cy="-8" r="8" fill="#cbb994" stroke="#6b5a45"/><path d="M0-8m-3 0a3 3 0 1 1 3 3" stroke="#6b5a45" fill="none"/></g>
+<g id="eg"><path d="M0 0c-22-4-34-24-12-34 12-5 22 1 24 10 4-20 6-38 0-52-2-6 6-10 10-6l18 2-15 4c2 20 0 40-7 60-6 14-10 21-18 16z" fill="#fff" stroke="#8b9a95"/><path d="M0 2v28M9 0v30" stroke="#2b2b2b" stroke-width="2.4"/></g>
+</defs>`;
+const LV=[
+ {n:'Organism',t:'One individual living thing. This single fiddler crab is an organism.',a:'Starting point: one living thing.',d:()=>`<rect y="240" width="600" height="100" fill="#8a7458"/><use href="#crab" transform="translate(300 200) scale(4)"/><text x="300" y="320" text-anchor="middle" font-size="18" fill="#fff" font-weight="700">1 fiddler crab</text>`},
+ {n:'Population',t:'All the members of one species living in the same area at the same time. Every fiddler crab on this mudflat is one population.',a:'Added: more individuals of the SAME species.',d:()=>{let s=`<rect y="150" width="600" height="190" fill="#8a7458"/>`;const r=mul(4);for(let i=0;i<16;i++)s+=`<use href="#crab" transform="translate(${40+r()*520} ${180+r()*140}) scale(${0.9+r()*0.5})"/>`;return s+`<text x="300" y="40" text-anchor="middle" font-size="20" fill="currentColor" font-weight="700">Fiddler crab population</text>`}},
+ {n:'Community',t:'All the different populations living and interacting in one area. Crabs, cordgrass, snails and egrets together form a community.',a:'Added: populations of DIFFERENT species.',d:()=>{let s=`<rect y="200" width="600" height="140" fill="#8a7458"/>`;const r=mul(9);for(let i=0;i<14;i++)s+=`<use href="#gr" transform="translate(${20+i*42} ${215+r()*20})"/>`;for(let i=0;i<8;i++)s+=`<use href="#crab" transform="translate(${50+r()*500} ${260+r()*60}) scale(.8)"/>`;for(let i=0;i<5;i++)s+=`<use href="#sn" transform="translate(${40+r()*520} ${180+r()*20})"/>`;return s+`<use href="#eg" transform="translate(470 230) scale(1.2)"/><text x="300" y="40" text-anchor="middle" font-size="20" fill="currentColor" font-weight="700">Marsh community</text>`}},
+ {n:'Ecosystem',t:'The community PLUS the nonliving (abiotic) parts: sunlight, tidal water, mud, salt and air. Energy and matter move through all of it.',a:'Added: abiotic factors like sun, water and soil.',d:()=>{let s=`<circle cx="520" cy="60" r="34" fill="#f3c34a"/><path d="M0 250Q150 230 300 252T600 246V340H0Z" fill="#4c8b92"/><rect y="200" width="600" height="56" fill="#8a7458"/>`;const r=mul(9);for(let i=0;i<14;i++)s+=`<use href="#gr" transform="translate(${20+i*42} ${215+r()*15})"/>`;for(let i=0;i<5;i++)s+=`<use href="#crab" transform="translate(${50+r()*500} ${235+r()*12}) scale(.7)"/>`;s+=`<use href="#eg" transform="translate(470 225) scale(1.1)"/>`;
+   const tg=(x,y,t)=>`<g><rect x="${x-50}" y="${y-16}" width="100" height="28" rx="14" fill="#0f4c4a"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="15" fill="#fff" font-weight="700">${t}</text></g>`;
+   return s+tg(410,70,'sunlight')+tg(110,300,'tidal water')+tg(300,300,'salt')+tg(490,300,'mud, nutrients')+`<text x="40" y="40" font-size="20" fill="currentColor" font-weight="700">Salt marsh ecosystem</text>`}},
+ {n:'Biosphere',t:'Every ecosystem on Earth together: all the parts of the planet where life exists, from the deep ocean to the upper air. The Darien marsh is one small piece.',a:'Added: all ecosystems on the planet.',d:()=>`<circle cx="300" cy="170" r="140" fill="#3f7fa8"/><path d="M220 80c40-20 90-10 100 20s-30 40-20 70 40 40 10 70-90 20-110-10 10-50-10-80 0-40 30-70z" fill="#5f8f4a"/><path d="M360 200c30-10 70 0 70 30s-40 50-60 40-40-60-10-70z" fill="#5f8f4a"/><circle cx="318" cy="150" r="7" fill="#ff8a5c" stroke="#fff" stroke-width="3"/><text x="330" y="140" font-size="16" fill="#fff" font-weight="700">Georgia coast</text><circle cx="300" cy="170" r="150" fill="none" stroke="#9fd0e6" stroke-width="6" opacity=".5"/>`}
+];
+let lvI=0;
+$('#lvBtns').innerHTML=LV.map((l,i)=>`<button class="btn${i?'':' on'}" data-l="${i}">${l.n}</button>`).join('');
+function drawLv(){const l=LV[lvI];$('#zoomSvg').innerHTML=DEFS+l.d();$('#lvName').textContent=l.n;$('#lvText').textContent=l.t;$('#lvAdd').textContent=l.a;$$('#lvBtns .btn').forEach((b,i)=>b.classList.toggle('on',i===lvI))}
+$('#lvBtns').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b){lvI=+b.dataset.l;drawLv()}});drawLv();
+
+const ORD=['Organism','Population','Community','Ecosystem','Biosphere'];let ordA=[];reg('ord',10,'s1');
+function drawOrd(){const pool=shuffle(ORD,7).filter(x=>!ordA.includes(x));$('#ordPool').innerHTML=pool.map(x=>`<button class="chip" data-o="${x}">${x}</button>`).join('');$('#ordAns').innerHTML=ordA.map((x,i)=>`<span class="chip" style="cursor:default">${i+1}. ${x}</span>`).join('')}
+$('#ordPool').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(b){ordA.push(b.dataset.o);drawOrd()}});
+$('#ordReset').onclick=()=>{ordA=[];drawOrd();$('#ordFb').textContent=''};
+$('#ordCheck').onclick=()=>{if(ordA.length<5)return fb($('#ordFb'),false,'Place all five levels first.');const ok=ordA.join()===ORD.join();award('ord',ok);fb($('#ordFb'),ok,ok?'Correct. Each level contains the one before it.':'Not yet. Ask: which level contains the others? Start with the smallest single living thing.')};drawOrd();
+
+const IDS=[['All the bottlenose dolphins living in the Altamaha Sound','Population'],['Fiddler crabs, cordgrass, periwinkle snails and egrets on one Darien mudflat','Community'],['The marsh organisms plus its tidal water, mud, salt and sunlight','Ecosystem'],['One red drum swimming up Cathead Creek','Organism'],['Frogs, fish, algae and water lilies living in the same pond','Community']];
+$('#idList').innerHTML=IDS.map((q,i)=>{reg('id'+i,2,'s1');return`<div class="card"><b>${esc(q[0])}</b><div class="row" style="margin-top:8px">${ORD.slice(0,4).map(o=>`<button class="chip" data-i="${i}" data-a="${o}">${o}</button>`).join('')}</div><div class="fb" id="idFb${i}"></div></div>`}).join('');
+$('#idList').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;const i=+b.dataset.i,ok=b.dataset.a===IDS[i][1];award('id'+i,ok);b.classList.add(ok?'right':'wrong');fb($('#idFb'+i),ok,ok?'Yes: '+IDS[i][1].toLowerCase()+'.':'Check again. One species = population; many species = community; add nonliving parts = ecosystem.')});
+
+reg('rip',5,'s1');
+const RIP=[['Only the snail population',0],['The snail population, the marsh community, and the whole ecosystem',1],['Only the biosphere',0]];
+$('#ripple').innerHTML=RIP.map((r,i)=>`<button class="chip" data-r="${i}">${r[0]}</button>`).join('');
+$('#ripple').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;const ok=!!RIP[+b.dataset.r][1];award('rip',ok);b.classList.add(ok?'right':'wrong');fb($('#rippleFb'),ok,ok?'Right. Snails graze fungus on cordgrass and feed blue crabs, so losing them changes the community, and that changes how energy and matter move through the ecosystem.':'Think bigger. Levels are nested, so a change in one population moves up through every level that contains it.')});
+
+/* ---------- Station 2 ---------- */
+const N={sun:['Sun',500,560,'s'],cord:['Smooth cordgrass',240,540,'p'],phyto:['Phytoplankton',760,540,'p'],snail:['Periwinkle snail',90,400,1],fcrab:['Fiddler crab',300,400,1],shrimp:['Grass shrimp',560,400,1],oyster:['Eastern oyster',800,400,1],bcrab:['Blue crab',250,250,2],mummi:['Mummichog',580,250,2],racc:['Raccoon',90,130,3],egret:['Great egret',380,130,3],drum:['Red drum',740,130,3],dec:['Decomposers',915,270,'d']};
+const COL={s:'#e7b416',p:'var(--prod)',1:'var(--c1)',2:'var(--c2)',3:'var(--c3)',d:'var(--dec)'};
+const L=[['sun','cord'],['sun','phyto'],['cord','snail'],['cord','fcrab'],['phyto','shrimp'],['phyto','oyster'],['shrimp','mummi'],['shrimp','drum'],['shrimp','egret'],['snail','bcrab'],['fcrab','bcrab'],['oyster','bcrab'],['fcrab','racc'],['oyster','racc'],['bcrab','racc'],['mummi','egret'],['fcrab','egret'],['mummi','drum'],['bcrab','drum']];
+const has=(a,b)=>L.some(l=>l[0]===a&&l[1]===b);
+L.forEach((l,i)=>reg('lk'+i,1,'s2'));reg('dec',3,'s2');reg('ko',4,'s2');
+let found=new Set((S.data.found||[])),decF=new Set(S.data.dec||[]),pick=null;
+$('#linkTotal').textContent=L.length;
+function drawWeb(){const R=34;let s=`<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs><g style="color:var(--teal)">`;
+ const line=(a,b,dash)=>{const A=N[a],B=N[b],dx=B[1]-A[1],dy=B[2]-A[2],d=Math.hypot(dx,dy),ux=dx/d,uy=dy/d;return`<line x1="${A[1]+ux*R}" y1="${A[2]+uy*R}" x2="${B[1]-ux*(R+4)}" y2="${B[2]-uy*(R+4)}" stroke="currentColor" stroke-width="3" ${dash?'stroke-dasharray="6 5" opacity=".7"':''} marker-end="url(#ah)"/>`};
+ found.forEach(k=>{const l=L[+k];if(l)s+=line(l[0],l[1])});decF.forEach(a=>{if(N[a])s+=line(a,'dec',1)});s+='</g>';
+ for(const k in N){const n=N[k],sel=pick===k;s+=`<g class="node" tabindex="0" role="button" aria-label="${n[0]}" data-n="${k}"><circle cx="${n[1]}" cy="${n[2]}" r="${R}" fill="${COL[n[3]]}" stroke="${sel?'var(--acc)':'var(--card)'}" stroke-width="${sel?6:3}"/><text x="${n[1]}" y="${n[2]+R+20}" text-anchor="middle" font-size="19" font-weight="700" fill="currentColor">${n[0]}</text></g>`}
+ $('#webSvg').innerHTML=s;$('#linkCount').textContent=found.size+' / '+L.length;$('#linkBar').style.width=found.size/L.length*100+'%'}
+function tapNode(k){const fbx=$('#webFb');if(!pick){pick=k;fbx.className='fb';fbx.textContent=N[k][0]+' selected. Now tap who gets energy from it.';return drawWeb()}
+ const a=pick,b=k;pick=null;if(a===b){fbx.textContent='Selection cleared.';return drawWeb()}
+ if(b==='dec'&&a!=='sun'){decF.add(a);S.data.dec=[...decF];save();award('dec',true);fb(fbx,true,'Decomposer link: when '+N[a][0].toLowerCase()+' dies, bacteria and fungi get its energy and recycle its matter.');return drawWeb()}
+ const i=L.findIndex(l=>l[0]===a&&l[1]===b);
+ if(i>=0){found.add(String(i));S.data.found=[...found];save();award('lk'+i,true);fb(fbx,true,'Energy flows from '+N[a][0].toLowerCase()+' to '+N[b][0].toLowerCase()+'.'+(found.size===L.length?' Web complete!':''))}
+ else if(has(b,a))fb(fbx,false,'Close, but backwards. The arrow points from the food TO the eater. Try '+N[b][0].toLowerCase()+' first.');
+ else fb(fbx,false,N[b][0]+' does not get its energy from '+N[a][0].toLowerCase()+' in this marsh.');drawWeb()}
+$('#webSvg').addEventListener('click',e=>{const g=e.target.closest('[data-n]');if(g)tapNode(g.dataset.n)});
+$('#webSvg').addEventListener('keydown',e=>{const g=e.target.closest('[data-n]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tapNode(g.dataset.n)}});
+$('#webHint').onclick=()=>{const i=L.findIndex((l,j)=>!found.has(String(j)));const f=$('#webFb');f.className='fb';f.textContent=i<0?'You found them all.':'Hint: what does '+N[L[i][1]][0].toLowerCase()+' eat?'};
+$('#webClear').onclick=()=>{found.clear();decF.clear();S.data.found=[];S.data.dec=[];save();pick=null;$('#webFb').textContent='Cleared. Points you earned stay.';drawWeb()};
+drawWeb();
+const KO=['oyster','bcrab','fcrab','shrimp','cord','mummi'];
+$('#koBtns').innerHTML=KO.map(k=>`<button class="chip" data-k="${k}">${N[k][0]}</button>`).join('');
+$('#koBtns').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;$$('#koBtns .chip').forEach(c=>c.classList.toggle('sel',c===b));
+ const up=L.filter(l=>l[1]===k&&l[0]!=='sun').map(l=>N[l[0]][0]),down=L.filter(l=>l[0]===k).map(l=>N[l[1]][0]);
+ const mOk=['Increase','Decrease','No change'];
+ $('#koOut').innerHTML=`<b>Prediction first:</b> what happens to the animals that EAT ${esc(N[k][0].toLowerCase())}?<div class="row" style="margin:6px 0">${mOk.map(m=>`<button class="chip" data-p="${m}">${m}</button>`).join('')}</div><div id="koRes"></div>`;
+ $('#koOut').onclick=ev=>{const p=ev.target.closest('[data-p]');if(!p)return;const ok=p.dataset.p===(down.length?'Decrease':'No change');award('ko',ok);
+  $('#koRes').innerHTML=`<p class="fb ${ok?'ok':'no'}">${ok?'Good prediction.':'The model says otherwise.'}</p><p><b>Lose a food source, likely decrease:</b> ${down.length?esc(down.join(', ')):'none'}<br><b>Fewer predators eating them, likely increase at first:</b> ${up.length?esc(up.join(', ')):'none'}</p>${k==='oyster'?'<p class="small">Oysters also filter water and build reefs that shelter fish and protect the shoreline, so the loss is bigger than the food web alone shows. That is why oysters are called a keystone species.</p>':''}${k==='cord'?'<p class="small">Cordgrass is a producer: almost the whole web depends on it, directly or indirectly.</p>':''}`}});
+
+/* ---------- Station 3 ---------- */
+const TL=[['Producers','Smooth cordgrass','var(--prod)'],['Primary consumers','Fiddler crabs','var(--c1)'],['Secondary consumers','Blue crabs','var(--c2)'],['Tertiary consumers','Red drum','var(--c3)']];
+const fmt=n=>n>=100?Math.round(n).toLocaleString():(+n.toFixed(n<1?3:1)).toLocaleString();
+function drawPyr(){const e0=+$('#e0').value,ef=+$('#eff').value/100;$('#e0v').textContent=e0.toLocaleString();$('#effv').textContent=Math.round(ef*100);
+ const E=TL.map((_,i)=>e0*Math.pow(ef,i));
+ $('#pyr').innerHTML=TL.map((t,i)=>({t,i})).reverse().map(({t,i})=>{const w=Math.max(22,100*Math.pow(E[i]/e0,0.3));const loss=i<3?E[i]-E[i+1]:E[i];return`<div class="pr"><div class="pb" style="width:${w}%;background:${t[2]}">${t[1]}<br>${fmt(E[i])} J</div><div class="heat">${i<3?'heat: '+fmt(loss)+' J':'to heat and decomposers'}</div></div>`}).join('');
+ $('#passPct').textContent=Math.round(ef*100)+'%';const rest=100-ef*100;
+ const parts=[['Passed to blue crabs',ef*100,'var(--c2)'],['Cell respiration, lost as heat',rest*0.6,'#b3261e'],['Never eaten, goes to decomposers',rest*0.25,'var(--dec)'],['Waste',rest*0.15,'#7a7a6a']];
+ $('#stack').innerHTML=parts.map(p=>`<span style="width:${p[1]}%;background:${p[2]}">${p[1]>=9?Math.round(p[1])+'%':''}</span>`).join('');
+ $('#stackLeg').innerHTML=parts.map(p=>`<span><i style="background:${p[2]}"></i>${p[0]}: ${Math.round(p[1])}%</span>`).join('');
+ S.data.pyr={e0,ef:Math.round(ef*100),top:fmt(E[3])}}
+$('#e0').oninput=drawPyr;$('#eff').oninput=drawPyr;drawPyr();
+reg('c1',5,'s3');reg('c2',5,'s3');
+const CA={1:100,2:50000};
+$$('[data-calc]').forEach(b=>b.onclick=()=>{const n=b.dataset.calc,v=+String($('#calc'+n).value).replace(/[, J]/g,'');const ok=v===CA[n];award('c'+n,ok);fb($('#calc'+n+'Fb'),ok,ok?(n==='1'?'Yes: 10,000 to 1,000 (primary) to 100 J (secondary).':'Yes: work backward, multiply by 10 three times: 50 to 500 to 5,000 to 50,000 J.'):(n==='1'?'Count the steps: producers to primary is one 10% step, primary to secondary is another.':'Going down a level means multiplying by 10. How many levels down to producers?'))});
+const LAWS=[['Energy from sunlight is changed into chemical energy stored in cordgrass sugars.',1],['Each time a blue crab moves and hunts, some energy escapes as body heat.',2],['The total energy of the marsh and its surroundings stays the same; it only changes form.',1],['Less energy is available at each higher trophic level.',2],['A red drum cannot make new energy; it can only get energy from the food it eats.',1],['No energy transfer between organisms is 100% efficient.',2]];
+$('#laws').innerHTML=LAWS.map((l,i)=>{reg('law'+i,2,'s3');return`<div class="it"><span>${esc(l[0])}</span><span class="row"><button class="chip" data-w="${i}" data-v="1">First Law</button><button class="chip" data-w="${i}" data-v="2">Second Law</button></span></div>`}).join('');
+$('#laws').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;const i=+b.dataset.w,ok=+b.dataset.v===LAWS[i][1];award('law'+i,ok);b.classList.add(ok?'right':'wrong')});
+
+/* ---------- Station 4 ---------- */
+const DIST={volcano:{n:'New volcanic island',ty:'Primary succession: starts on bare lava rock, no soil.',yrs:1000,p:1,note:'Like Surtsey off Iceland, which rose from the sea in 1963 and was colonized by mosses and lichens first.'},
+ glacier:{n:'Glacier retreats',ty:'Primary succession: the ice scraped away all soil, leaving bare rock.',yrs:1000,p:1,note:'Retreating glaciers in Alaska expose rock that moves from lichens to alders to spruce forest over centuries.'},
+ fire:{n:'Wildfire in a Georgia pine forest',ty:'Secondary succession: soil, roots and seeds survive the fire.',yrs:150,p:0,note:'In real Georgia longleaf pine forests, regular low fires clear out hardwoods and keep the pines dominant. Without fire, oaks and hickories take over. Fire ecology is part of how this ecosystem stays itself.'},
+ field:{n:'Abandoned cotton field',ty:'Secondary succession: farmland left alone still has rich soil.',yrs:150,p:0,note:'Much of coastal Georgia was farmed for cotton and rice. Old fields across the state grew back to pine and then oak-hickory forest.'}};
+const ST={p:[[0,'Bare rock','Bare rock, no soil. Wind and rain bring spores.'],[.08,'Pioneer species','Lichens and mosses are the pioneer species. They break rock down and their remains build the first thin soil.'],[.3,'Grasses and wildflowers','Thin soil now supports grasses, whose roots hold soil in place during heavy rain.'],[.45,'Shrubs','Shrubs and alders add shade and drop leaves that enrich the soil (facilitation).'],[.6,'Softwood forest','Pines grow tall. Their shade blocks sunlight from reaching grasses (inhibition).'],[.8,'Hardwood climax community','Oaks and hickories form a stable climax community with many layers and niches.']],
+ s:[[0,'Bare soil','The disturbance cleared the plants, but soil, roots and seeds remain.'],[.04,'Grasses and wildflowers','Fast-growing grasses and weeds sprout within a year or two. No pioneer lichen stage is needed.'],[.2,'Shrubs','Shrubs and young trees move in. Rabbits, quail and songbirds follow.'],[.35,'Pine forest','Pines shade out the grasses. Biomass climbs quickly.'],[.65,'Hardwood climax community','Shade-tolerant oaks and hickories replace pines: the climax community.']]};
+let dk='volcano';reg('dv',8,'s4');S.data.seen=S.data.seen||[];
+const lg=(t,m,k)=>100/(1+Math.exp(-k*(t-m)));
+function curves(t,p){const m=p?.55:.3;return{b:lg(t,m,9)*(p?1:.98)+(p?0:2),d:lg(t,m-.12,10)*(1-.14*Math.max(0,t-.72)/.28),c:lg(t,m+.05,8)}}
+$('#distBtns').innerHTML=Object.keys(DIST).map(k=>`<button class="btn${k===dk?' on':''}" data-d="${k}">${DIST[k].n}</button>`).join('');
+$('#distBtns').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;dk=b.dataset.d;if(!S.data.seen.includes(dk))S.data.seen.push(dk);if(S.data.seen.length>=4)award('dv',true);save();$$('#distBtns .btn').forEach(x=>x.classList.toggle('on',x===b));$('#tSlide').value=0;drawSuc()});
+function scene(t,p,si){const r=mul(11);let s='';const gy=230;
+ s+=p&&si<2?`<path d="M0 ${gy}L80 ${gy-20}L170 ${gy-6}L260 ${gy-26}L380 ${gy-8}L470 ${gy-22}L600 ${gy-4}V300H0Z" fill="#6f6f72"/>`:`<path d="M0 ${gy}Q300 ${gy-14} 600 ${gy}V300H0Z" fill="${p&&si<3?'#7b6f60':'#6b4f35'}"/>`;
+ if(!p&&si===0&&dk==='fire')for(let i=0;i<9;i++){const x=40+i*65;s+=`<path d="M${x} ${gy}v-${60+r()*40}" stroke="#2b2522" stroke-width="7"/>`}
+ if(p&&si>=1){for(let i=0;i<40;i++)s+=`<circle cx="${r()*600}" cy="${gy-18+r()*40}" r="${3+r()*5}" fill="${r()>.5?'#b9c46a':'#d9b44a'}" opacity="${si>=4?.4:.9}"/>`}
+ const g=p?2:1;if(si>=g){const n=si>=g+2?8:24;for(let i=0;i<n;i++)s+=`<path transform="translate(${10+r()*580} ${gy+4})" d="M0 0Q-3-18-8-30M0 0Q2-20 3-34M0 0Q5-16 10-26" stroke="#7b9a2e" stroke-width="2.4" fill="none"/>`}
+ if(si>=g+1){for(let i=0;i<6;i++){const x=40+r()*520;s+=`<ellipse cx="${x}" cy="${gy-14}" rx="${22+r()*10}" ry="18" fill="#5f8a3a"/>`}}
+ if(si>=g+2){for(let i=0;i<7;i++){const x=30+i*85+r()*20,h=si>=g+3?90:120;s+=`<rect x="${x-3}" y="${gy-h+40}" width="6" height="${h-40}" fill="#5a3d2a"/><path d="M${x} ${gy-h-30}L${x-24} ${gy-h+40}H${x+24}Z" fill="#2f5d34" opacity="${si>=g+3?.75:1}"/>`}}
+ if(si>=g+3){for(let i=0;i<5;i++){const x=70+i*115+r()*20;s+=`<rect x="${x-5}" y="${gy-80}" width="10" height="80" fill="#4b3323"/><circle cx="${x}" cy="${gy-110}" r="${46+r()*10}" fill="#3e7a3a"/><circle cx="${x-28}" cy="${gy-92}" r="30" fill="#467f3c"/><circle cx="${x+30}" cy="${gy-94}" r="30" fill="#376e35"/>`}}
+ if(!p&&dk==='field'&&si===0)for(let i=0;i<12;i++)s+=`<path d="M${i*52} ${gy+12}h40" stroke="#8a6b4a" stroke-width="4"/>`;
+ return s}
+function drawSuc(){const D=DIST[dk],p=D.p,t=+$('#tSlide').value/100,stg=ST[p?'p':'s'];let si=0;stg.forEach((x,i)=>{if(t>=x[0])si=i});
+ $('#tYrs').textContent=Math.round(t*D.yrs);$('#sucType').textContent=D.ty;$('#sucStage').textContent=stg[si][1];$('#sucDesc').textContent=stg[si][2];$('#sucNote').textContent=D.note;
+ const c=curves(t,p);$('#sucMeters').innerHTML=[['Biomass',c.b,'#3f8a3a'],['Biodiversity',c.d,'#d9692f'],['Complexity',c.c,'#2b6fa3']].map(m=>`<div><span>${m[0]}</span><span class="mbar"><i style="width:${m[1]}%;background:${m[2]}"></i></span><b>${Math.round(m[1])}</b></div>`).join('');
+ $('#sucScene').innerHTML=scene(t,p,si);drawSucChart()}
+function lineChart(svg,o){const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const L0=W<520?30:42,R0=12,T=12,B=34,iw=W-L0-R0,ih=H-T-B,X=x=>L0+x/o.xmax*iw,Y=y=>T+ih-y/o.ymax*ih;
+ let s='';for(let g=0;g<=4;g++){const y=o.ymax*g/4;s+=`<line x1="${L0}" x2="${W-R0}" y1="${Y(y)}" y2="${Y(y)}" stroke="var(--line)"/><text x="${L0-6}" y="${Y(y)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${Math.round(y)}</text>`}
+ const nt=W<520?3:5;for(let g=0;g<=nt;g++){const x=o.xmax*g/nt;s+=`<text x="${X(x)}" y="${H-14}" text-anchor="middle" font-size="12" fill="var(--mute)">${Math.round(x)}</text>`}
+ s+=`<text x="${L0+iw/2}" y="${H-1}" text-anchor="middle" font-size="12" fill="var(--mute)">${o.xl}</text>`;
+ if(o.mark!=null)s+=`<line x1="${X(o.mark)}" x2="${X(o.mark)}" y1="${T}" y2="${T+ih}" stroke="var(--ink)" stroke-dasharray="4 4"/>`;
+ if(o.band)s+=`<rect x="${X(o.band[0])}" y="${T}" width="${X(o.band[1])-X(o.band[0])}" height="${ih}" fill="var(--acc)" opacity=".08"/>`;
+ o.series.forEach(se=>{s+=`<path d="${se.pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join('')}" fill="none" stroke="${se.c}" stroke-width="3" stroke-linejoin="round"/>`});svg.innerHTML=s}
+function drawSucChart(){const D=DIST[dk],p=D.p,pts={b:[],d:[],c:[]};for(let i=0;i<=60;i++){const t=i/60,c=curves(t,p);pts.b.push([t*D.yrs,c.b]);pts.d.push([t*D.yrs,c.d]);pts.c.push([t*D.yrs,c.c])}
+ lineChart($('#sucChart'),{xmax:D.yrs,ymax:100,xl:'Years since disturbance',mark:+$('#tSlide').value/100*D.yrs,series:[{pts:pts.b,c:'#3f8a3a'},{pts:pts.d,c:'#d9692f'},{pts:pts.c,c:'#2b6fa3'}]})}
+$('#tSlide').oninput=drawSuc;const roS=new ResizeObserver(drawSucChart);roS.observe($('#sucChart'));drawSuc();
+const PS=[['A wildfire burns down a forest','Secondary'],['A glacier retreats to expose rock','Primary'],['A volcano erupts and creates an island','Primary'],['A hurricane causes a flood','Secondary'],['An earthquake causes a landslide','Secondary']];
+$('#psTable').innerHTML=PS.map((r,i)=>{reg('ps'+i,2,'s4');return`<tr><td>${esc(r[0])}</td><td><span class="row"><button class="chip" data-ps="${i}" data-v="Primary">Primary</button><button class="chip" data-ps="${i}" data-v="Secondary">Secondary</button></span></td><td class="small" id="psFb${i}"></td></tr>`}).join('');
+$('#psTable').addEventListener('click',e=>{const b=e.target.closest('[data-ps]');if(!b)return;const i=+b.dataset.ps,ok=b.dataset.v===PS[i][1];award('ps'+i,ok);b.classList.add(ok?'right':'wrong');$('#psFb'+i).textContent=ok?'Correct.':(PS[i][1]==='Secondary'?'Soil is still there afterward.':'No soil left: bare rock.')});
+const SQ=[['On bare rock, which organisms most likely produced soil first?',['Grasses','Mosses and lichens','Shrubs','Hardwood trees'],1,'Lichens and mosses break rock apart and their remains become the first soil.'],['Few grasses grow under a mature pine or hardwood forest. How do the trees inhibit grass growth?',['They remove all carbon dioxide from the air','They block the sunlight that reaches the ground','They remove all nutrients from the soil','They limit the rain that reaches the ground'],1,'Tall canopies shade the ground. Grasses need full sun.'],['Use the chart. What happens to biomass as succession moves toward a climax community?',['It decreases','It stays the same','It increases, then levels off','It drops to zero'],2,'The green line climbs and then flattens as the community stabilizes.'],['A pond slowly fills with sediment and becomes a meadow. This is an example of:',['Aquatic succession','Primary succession on rock','Extinction','An energy pyramid'],0,'Ponds filling in and becoming meadows is aquatic succession.']];
+$('#sucQs').innerHTML=SQ.map((q,i)=>{reg('sq'+i,3,'s4');return`<div class="${i?'q':''}"><b>${i+1}. ${esc(q[0])}</b><div class="mc">${q[1].map((o,j)=>`<button class="chip" data-sq="${i}" data-j="${j}">${esc(o)}</button>`).join('')}</div><div class="fb" id="sqFb${i}"></div></div>`}).join('');
+$('#sucQs').addEventListener('click',e=>{const b=e.target.closest('[data-sq]');if(!b)return;const i=+b.dataset.sq,ok=+b.dataset.j===SQ[i][2];award('sq'+i,ok);b.classList.add(ok?'right':'wrong');fb($('#sqFb'+i),ok,(ok?'Yes. ':'Not quite. ')+SQ[i][3])});
+
+/* ---------- Station 5 ---------- */
+const CAT={keystone:['Keystone','Has a huge effect on the ecosystem for its numbers; remove it and the system changes.'],invasive:['Invasive','Non-native and spreads fast, harming native species.'],native:['Native','Naturally belongs in this region.'],endemic:['Endemic','Found in only one place on Earth.'],indicator:['Indicator','Its health signals the health of the environment.'],endangered:['Endangered','At risk of going extinct.']};
+const SP=[['Gopher tortoise','Digs burrows in sandy longleaf pine forests','keystone','Its burrows shelter hundreds of other species, including gopher frogs and indigo snakes.'],['Eastern oyster','Builds reefs in tidal creeks','keystone','Oyster reefs filter water, protect shorelines and shelter fish and crabs.'],['Goldfish','Released from home aquariums into rivers','invasive','Released goldfish grow large, stir up mud and eat native eggs and plants.'],['Feral hog','Roots up marsh edges and forests','invasive','Feral hogs were brought by Europeans and tear up habitat across Georgia.'],['Cogongrass','Spreads through South Georgia pinelands','invasive','A non-native grass that crowds out native plants and fuels hot fires.'],['Smooth cordgrass','Covers the low salt marsh','native','Spartina is the main producer of Georgia salt marshes.'],['Live oak','Shades coastal hammocks','native','Live oaks grow naturally across the coastal plain.'],['Altamaha spinymussel','Lives only in the Altamaha River basin','endemic','Found nowhere else on Earth. It is also federally endangered.'],['North Atlantic right whale','Gives birth off the Georgia coast','endangered','Only a few hundred remain; Georgia waters are its only known calving grounds.'],['Mayfly nymphs','Live under rocks in streams','indicator','They cannot survive polluted water, so finding many means the stream is healthy.'],['Lichens','Grow on live oak bark','indicator','Lichens absorb air directly and die off where air pollution is high.']];
+SP.forEach((s,i)=>reg('sp'+i,2,'s5'));reg('res',5,'s5');
+let spSel=null;S.data.sp=S.data.sp||{};
+function drawBins(){$('#bins').innerHTML=Object.keys(CAT).map(k=>`<button class="bin" data-b="${k}"><h4>${CAT[k][0]}</h4><div class="def">${CAT[k][1]}</div><div class="got">${SP.filter((s,i)=>S.data.sp[i]===k).map(s=>`<span>${esc(s[0])}</span>`).join('')}</div></button>`).join('');
+ $('#spCards').innerHTML=SP.map((s,i)=>`<button class="sp${spSel===i?' sel':''}${S.data.sp[i]?' gone':''}" data-c="${i}"><b>${esc(s[0])}</b><span>${esc(s[1])}</span></button>`).join('')}
+$('#spCards').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;spSel=+b.dataset.c;drawBins();const f=$('#spFb');f.className='fb';f.textContent=SP[spSel][0]+' selected. Now tap its category above.'});
+$('#bins').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b)return;if(spSel===null){$('#spFb').textContent='Tap a species card first.';return}const s=SP[spSel],ok=b.dataset.b===s[2];award('sp'+spSel,ok);
+ if(ok){S.data.sp[spSel]=s[2];save();fb($('#spFb'),true,s[0]+': '+s[3]);spSel=null;drawBins()}else{fb($('#spFb'),false,'Not the best fit for '+s[0].toLowerCase()+'. Reread its card: what makes it special?');b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),600)}});
+drawBins();
+function sim(n,dist,seed){const r=mul(seed),tol=Array.from({length:n},()=>r()),sev={drought:.6,disease:.5,invasive:.45}[dist];let a=Array(n).fill(100/n),out=[];let base=null;
+ for(let s=0;s<=40;s++){const dead=i=>tol[i]<sev;if(s===5)a=a.map((v,i)=>dead(i)?2:v);const inv=dist==='invasive'&&s>=5?30*(1-Math.min(n,16)/18):0,K=100-inv;
+  const tot=a.reduce((x,y)=>x+y,0);a=a.map((v,i)=>{const rr=s>=5&&dead(i)?(s<14?.03:.25):.45;return Math.max(0,v+rr*v*(1-tot/K))});
+  const tot2=a.reduce((x,y)=>x+y,0),rich=a.filter(v=>v>4).length,F=tot2*(.55+.45*Math.sqrt(Math.min(rich,16)/16));if(s===4)base=F;out.push([s,F])}
+ let rec=null;for(let s=6;s<=40;s++)if(out[s][1]>=.9*base){rec=s-5;break}const low=Math.min(...out.slice(5).map(p=>p[1]));return{out,base,rec,low}}
+let lastRes=null;
+function runOne(seed){const n=+$('#nSp').value,d=$('#dist').value,A=sim(3,d,seed),B=sim(n,d,seed+999);lastRes={n,d,A,B};
+ lineChart($('#resChart'),{xmax:40,ymax:100,xl:'Season',band:[5,6],series:[{pts:A.out,c:'#9a8c7a'},{pts:B.out,c:'var(--acc)'}]});
+ const rt=x=>x.rec===null?'not within 35':x.rec+' seasons';
+ $('#resStats').innerHTML=`<div class="stat"><span class="small">Low point, 3 species</span><b>${Math.round(A.low)}</b></div><div class="stat"><span class="small">Low point, ${n} species</span><b>${Math.round(B.low)}</b></div><div class="stat"><span class="small">Recovery, 3 species</span><b>${rt(A)}</b></div><div class="stat"><span class="small">Recovery, ${n} species</span><b>${rt(B)}</b></div>`;
+ S.data.res1={n,d,lowA:Math.round(A.low),lowB:Math.round(B.low),recA:rt(A),recB:rt(B)};save()}
+let seedC=1;$('#runOne').onclick=()=>{seedC++;runOne(seedC)};
+$('#runMany').onclick=()=>{const n=+$('#nSp').value,d=$('#dist').value;let a=0,b=0;for(let t=1;t<=30;t++){const A=sim(3,d,t*31),B=sim(n,d,t*31+999);if(A.rec!==null&&A.rec<=10)a++;if(B.rec!==null&&B.rec<=10)b++}
+ const pa=Math.round(a/30*100),pb=Math.round(b/30*100);award('res',true);S.data.res30={n,d,pa,pb};save();runOne(seedC);
+ $('#resStats').insertAdjacentHTML('beforeend',`<div class="stat" style="grid-column:1/-1"><span class="small">Out of 30 trials, the marsh recovered to 90% within 10 seasons</span><b>3 species: ${pa}% &nbsp; ${n} species: ${pb}%</b></div>`)};
+$('#nSp').oninput=()=>{$('#nVal').textContent=$('#nSp').value;$('#nLbl').textContent=$('#nSp').value};
+const roR=new ResizeObserver(()=>{if(lastRes)runOne(seedC)});roR.observe($('#resChart'));runOne(seedC);
+
+/* ---------- Station 6 ---------- */
+const CER={a:{t:'Succession prediction',p:'A hurricane washes sand over a stretch of marsh and maritime forest on St. Simons Island, burying the plants but leaving the soil underneath. Predict how biomass, biodiversity and complexity will change over the next 100 years.',f:['As ecological succession progresses, I predict that ___.','The model showed that biomass ___ from ___ to ___.','This is secondary succession because ___.','Because more species move in, ___ increases, which means ___.']},
+ b:{t:'Biodiversity and resilience',p:'McIntosh County is deciding whether to protect its oyster reefs and longleaf pine habitat for gopher tortoises. Make a claim about how biodiversity affects the coast\'s ability to recover from disturbances like droughts and hurricanes.',f:['I claim that protecting ___ will make the coast more resilient because ___.','In the simulator, the marsh with ___ species recovered in ___, but the 3-species marsh ___.','A keystone species like ___ matters because ___.','If ___ decreases, then ___ may ___ because ___.']}};
+let ck=S.cer.k||'a';reg('cer',20,'s6');
+$('#cerPick').innerHTML=Object.keys(CER).map(k=>`<button class="btn" data-k="${k}">${CER[k].t}</button>`).join('');
+const CHK=['My claim answers the question in one clear sentence.','My evidence uses at least one number from my lab data.','My reasoning connects the evidence to a science idea (succession stages, energy, keystone species, resilience).','I used unit vocabulary correctly.'];
+$('#cerChk').innerHTML=CHK.map((c,i)=>`<label><input type="checkbox" id="ck${i}"> <span>${c}</span></label>`).join('');
+function evList(){const ev=[],D=S.data;
+ if(D.res1)ev.push(`In one simulator run with a ${D.res1.d}, the 3-species marsh dropped to ${D.res1.lowA} and recovered in ${D.res1.recA}, while my ${D.res1.n}-species marsh dropped to ${D.res1.lowB} and recovered in ${D.res1.recB}.`);
+ if(D.res30)ev.push(`Over 30 trials, the 3-species marsh recovered within 10 seasons ${D.res30.pa}% of the time, compared with ${D.res30.pb}% for the ${D.res30.n}-species marsh.`);
+ ev.push('In the secondary succession model, biomass rose from near 0 to about 98 out of 100, and biodiversity peaked before leveling off at the climax community.');
+ ev.push('In secondary succession, grasses returned within the first few years because soil and seeds survived; no lichen stage was needed.');
+ if(D.pyr)ev.push(`At ${D.pyr.ef}% efficiency, ${Number(D.pyr.e0).toLocaleString()} J in producers left only ${D.pyr.top} J for tertiary consumers.`);
+ ev.push('Gopher tortoise burrows shelter hundreds of other species, and oyster reefs filter water and shelter fish and crabs.');return ev}
+function drawCer(){const c=CER[ck];$('#cerPrompt').textContent=c.p;$('#frames').innerHTML=c.f.map(f=>`<li>${esc(f)}</li>`).join('');$$('#cerPick .btn').forEach(b=>b.classList.toggle('on',b.dataset.k===ck));
+ const ev=evList();$('#evBtns').innerHTML=ev.map((e,i)=>`<button class="chip" data-e="${i}">${esc(e.slice(0,46))}...</button>`).join('');$('#evBtns').onclick=x=>{const b=x.target.closest('[data-e]');if(!b)return;const t=$('#cE');t.value=(t.value?t.value.trim()+' ':'')+ev[+b.dataset.e];saveCer()}}
+['cC','cE','cR'].forEach(id=>{$('#'+id).value=(S.cer[ck]||{})[id]||'';$('#'+id).addEventListener('input',saveCer)});
+function saveCer(){S.cer.k=ck;S.cer[ck]={cC:$('#cC').value,cE:$('#cE').value,cR:$('#cR').value};save();score()}
+$('#cerPick').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;saveCer();ck=b.dataset.k;const v=S.cer[ck]||{};['cC','cE','cR'].forEach(id=>$('#'+id).value=v[id]||'');saveCer();drawCer()});
+$('#cerDone').onclick=()=>{const w=['cC','cE','cR'].map(id=>$('#'+id).value.trim().split(/\s+/).filter(Boolean).length),hasNum=/\d/.test($('#cE').value),allck=CHK.every((_,i)=>$('#ck'+i).checked);
+ if(w[0]<6||w[1]<12||w[2]<12)return fb($('#cerFb'),false,'Build it out: claim at least 6 words, evidence and reasoning at least 12 words each.');
+ if(!hasNum)return fb($('#cerFb'),false,'Your evidence needs at least one number from your data.');
+ if(!allck)return fb($('#cerFb'),false,'Finish your self-check. If a box is not true yet, revise first.');award('cer',true);fb($('#cerFb'),true,'Submitted. It is in your lab report below.')};
+drawCer();
+
+/* ---------- Final ---------- */
+const MC=[['SEV1.b','A marsh holds 20,000 J of energy in its producers. About how much energy reaches the tertiary consumers?',['2,000 J','200 J','20 J','2 J'],2,'Three 10% steps: 20,000 to 2,000 to 200 to 20 J.'],
+ ['SEV1.a','Which shows the levels of organization from largest to smallest?',['Biosphere, ecosystem, community, population, organism','Organism, population, community, ecosystem, biosphere','Community, ecosystem, population, organism, biosphere','Ecosystem, biosphere, population, community, organism'],0,'Largest first: biosphere contains ecosystems, which contain communities, then populations, then organisms.'],
+ ['SEV1.b','Ribbed mussels fertilize the cordgrass they live in, and the cordgrass roots shelter the mussels. This interaction is:',['Parasitism','Commensalism','Mutualism','Predation'],2,'Both species benefit, so it is mutualism.'],
+ ['SEV1.b','About 90% of the energy at each trophic level is not passed on. Most of it is:',['Stored as muscle','Released as heat','Destroyed','Used to make sunlight'],1,'The Second Law: transfers lose usable energy as heat. The First Law says it is not destroyed.'],
+ ['SEV2.c','Five years after a fire, a Georgia pine forest is covered in grasses and shrubs. Which is true?',['This is primary succession because the trees died','This is secondary succession because soil remained','Succession is finished','Biodiversity will drop to zero'],1,'Soil survived the fire, so this is secondary succession.'],
+ ['SEV2.d','Oyster reefs along the Altamaha are harvested until almost none remain. What is the most likely result?',['Water clarity improves','Fish and crabs that shelter in reefs decline','Biodiversity increases','Nothing changes because oysters are small'],1,'Oysters are a keystone species: losing them removes habitat and filtering for many species.']];
+MC.forEach((m,i)=>reg('mc'+i,3,'s7'));S.data.mc=S.data.mc||{};
+$('#mcList').innerHTML=MC.map((m,i)=>`<div class="card"><span class="tag">${m[0]}</span><p><b>${i+1}. ${esc(m[1])}</b></p><div class="mc">${m[2].map((o,j)=>`<button class="chip" data-m="${i}" data-j="${j}">${String.fromCharCode(65+j)}. ${esc(o)}</button>`).join('')}</div><div class="fb" id="mcFb${i}"></div></div>`).join('');
+function markMc(i,j){const ok=j===MC[i][3];$$(`[data-m="${i}"]`).forEach(b=>{b.disabled=true;const bj=+b.dataset.j;if(bj===MC[i][3])b.classList.add('right');else if(bj===j)b.classList.add('wrong')});fb($('#mcFb'+i),ok,(ok?'Correct. ':'The answer is '+String.fromCharCode(65+MC[i][3])+'. ')+MC[i][4])}
+for(const i in S.data.mc)markMc(+i,S.data.mc[i]);
+$('#mcList').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b||b.disabled)return;const i=+b.dataset.m,j=+b.dataset.j;S.data.mc[i]=j;save();award('mc'+i,j===MC[i][3]);markMc(i,j)});
+const SN={s1:'Zoom lens',s2:'Food web',s3:'Energy pyramid',s4:'Succession',s5:'Biodiversity',s6:'Claim lab',s7:'Final check'};
+let repTxt='';
+function report(per,got,tot){const c=S.cer[S.cer.k||'a']||{};repTxt=`Marsh Lab: Environmental Science Unit 1\nTotal field points: ${got} of ${tot}\n\n`+Object.keys(SN).map(k=>{const p=per[k]||{g:0,t:0,a:0,c:0};return`${SN[k]}: ${p.g}/${p.t} points (${p.a} of ${p.c} tasks done)`}).join('\n')+`\n\nMy argument (${CER[S.cer.k||'a'].t})\nClaim: ${c.cC||''}\nEvidence: ${c.cE||''}\nReasoning: ${c.cR||''}`;$('#report').textContent=repTxt}
+$('#copyRep').onclick=async()=>{try{await navigator.clipboard.writeText(repTxt);fb($('#copyFb'),true,'Copied.')}catch(e){fb($('#copyFb'),false,'Copy blocked here: select the report text and copy it.')}};
+let rs=0;$('#resetAll').onclick=()=>{if(!rs){rs=1;$('#resetAll').textContent='Tap again to erase everything';setTimeout(()=>{rs=0;$('#resetAll').textContent='Clear my progress'},4000);return}try{localStorage.removeItem(KEY)}catch(e){}location.reload()};
+score();
+}
+</script>
+</body>
+</html>
